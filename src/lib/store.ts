@@ -117,12 +117,12 @@ export const useStore = create<State>()(
       moveCards: (moves) =>
         set((s) => {
           const m = new Map(moves.map((v) => [v.id, v]));
-          return {
-            cards: s.cards.map((c) => {
-              const v = m.get(c.id);
-              return v ? { ...c, x: Math.round(v.x), y: Math.round(v.y) } : c;
-            }),
-          };
+          const updated = s.cards.map((c) => {
+            const v = m.get(c.id);
+            return v ? { ...c, x: Math.round(v.x), y: Math.round(v.y) } : c;
+          });
+          // 動かしたカードを配列の末尾へ（キャンバス上で手前に表示される）
+          return { cards: [...updated.filter((c) => !m.has(c.id)), ...updated.filter((c) => m.has(c.id))] };
         }),
 
       addGroup: (name, color, cardIds = []) => {
